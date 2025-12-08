@@ -17,9 +17,9 @@ export default function SitterForm() {
   const [phone, setPhone] = useState("");
   const [bio, setBio] = useState("");
   const [serviceType, setServiceType] = useState("");
-  const [area, setArea] = useState("");
+  const [areas, setAreas] = useState([]); // Changed to array for multiple towns
   const [petType, setPetType] = useState("");
-  const [petSize, setPetSize] = useState("");
+  const [petSizes, setPetSizes] = useState([]); // Changed to array for multiple sizes
   const [plantWatering, setPlantWatering] = useState(false);
   const [availabilityDays, setAvailabilityDays] = useState([]); // recurring days
   const [availabilityDates, setAvailabilityDates] = useState([]); // specific dates
@@ -30,6 +30,7 @@ export default function SitterForm() {
   const serviceOptions = ["Dog Walking", "Pet Sitting", "Pet Boarding"];
   const petTypeOptions = ["Dog", "Cat", "Bird", "Other"];
   const petSizeOptions = ["Small", "Medium", "Large"];
+  const townOptions = ["Nicosia", "Limassol", "Larnaca", "Paphos", "Famagusta"];
   const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
   // Cloudinary config
@@ -43,6 +44,20 @@ export default function SitterForm() {
   const toggleDay = (day) => {
     setAvailabilityDays(prev =>
       prev.includes(day) ? prev.filter(d => d !== day) : [...prev, day]
+    );
+  };
+
+  // Toggle pet size
+  const togglePetSize = (size) => {
+    setPetSizes(prev =>
+      prev.includes(size) ? prev.filter(s => s !== size) : [...prev, size]
+    );
+  };
+
+  // Toggle town/area
+  const toggleArea = (town) => {
+    setAreas(prev =>
+      prev.includes(town) ? prev.filter(t => t !== town) : [...prev, town]
     );
   };
 
@@ -67,17 +82,17 @@ export default function SitterForm() {
       // Save to Firestore
       await addDoc(collection(firestore, "Providers"), {
         name, email, phone, bio,
-        serviceType, petType, petSize, area,
+        serviceType, petType, petSizes, areas, // Changed to arrays
         plantWatering, availabilityDays, availabilityDates, rate,
         photoURL,
         averageRating: 0, reviewsCount: 0,
         approved: false, createdAt: serverTimestamp(),
       });
 
-      alert("✅ Thank you! We’ll review your info and get in touch soon.");
+      alert("✅ Thank you! We'll review your info and get in touch soon.");
       setStep(1);
       setName(""); setEmail(""); setPhone(""); setBio("");
-      setServiceType(""); setArea(""); setPetType(""); setPetSize("");
+      setServiceType(""); setAreas([]); setPetType(""); setPetSizes([]);
       setPlantWatering(false); setAvailabilityDays([]); setAvailabilityDates([]);
       setRate(""); setPhoto(null);
 
@@ -128,10 +143,22 @@ export default function SitterForm() {
             <option value="">Select Pet Type</option>
             {petTypeOptions.map((p)=> <option key={p} value={p}>{p}</option>)}
           </select>
-          <select value={petSize} onChange={(e)=>setPetSize(e.target.value)} className="w-full border p-2 rounded mb-2">
-            <option value="">Select Pet Size</option>
-            {petSizeOptions.map((p)=> <option key={p} value={p}>{p}</option>)}
-          </select>
+
+          <div className="mb-4">
+            <span className="font-medium mb-2 block">Pet Sizes (select all that apply):</span>
+            <div className="flex space-x-2">
+              {petSizeOptions.map(size => (
+                <button type="button" key={size} onClick={()=>togglePetSize(size)}
+                  className={`px-4 py-2 rounded border-2 transition-colors ${petSizes.includes(size) ? "bg-orange-500 text-white border-orange-500" : "bg-white text-gray-700 border-gray-300 hover:border-orange-300"}`}>
+                  {size}
+                </button>
+              ))}
+            </div>
+            {petSizes.length > 0 && (
+              <p className="text-sm text-gray-600 mt-2">Selected: {petSizes.join(", ")}</p>
+            )}
+          </div>
+
           <div className="flex justify-between">
             <button type="button" onClick={handleBack} className="flex items-center bg-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-400">
               <FaArrowLeft className="mr-2"/> Back
@@ -147,7 +174,22 @@ export default function SitterForm() {
       {step === 3 && (
         <motion.div initial={{ x: 50, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.5 }}>
           <h2 className="text-xl font-semibold text-gray-700 mb-2">Location & Extras</h2>
-          <input type="text" placeholder="Area" value={area} onChange={(e)=>setArea(e.target.value)} required className="w-full border p-2 rounded mb-2"/>
+
+          <div className="mb-4">
+            <span className="font-medium mb-2 block">Towns/Areas (select all where you can provide services):</span>
+            <div className="grid grid-cols-2 gap-2">
+              {townOptions.map(town => (
+                <button type="button" key={town} onClick={()=>toggleArea(town)}
+                  className={`px-4 py-2 rounded border-2 transition-colors ${areas.includes(town) ? "bg-orange-500 text-white border-orange-500" : "bg-white text-gray-700 border-gray-300 hover:border-orange-300"}`}>
+                  {town}
+                </button>
+              ))}
+            </div>
+            {areas.length > 0 && (
+              <p className="text-sm text-gray-600 mt-2">Selected: {areas.join(", ")}</p>
+            )}
+          </div>
+
           <label className="flex items-center space-x-2 mb-2">
             <input type="checkbox" checked={plantWatering} onChange={(e)=>setPlantWatering(e.target.checked)} className="w-4 h-4"/>
             <span>Offer Plant Watering</span>

@@ -49,11 +49,20 @@ export default function BrowseProviders() {
         data = data.filter(
           (p) =>
             p.name.toLowerCase().includes(search.toLowerCase()) ||
-            p.area?.toLowerCase().includes(search.toLowerCase())
+            // Support both old single area and new areas array
+            (Array.isArray(p.areas)
+              ? p.areas.some(a => a.toLowerCase().includes(search.toLowerCase()))
+              : p.area?.toLowerCase().includes(search.toLowerCase()))
         );
       }
       if (filterArea) {
-        data = data.filter((p) => p.area?.toLowerCase() === filterArea.toLowerCase());
+        data = data.filter((p) => {
+          // Support both old single area and new areas array
+          if (Array.isArray(p.areas)) {
+            return p.areas.some(a => a.toLowerCase() === filterArea.toLowerCase());
+          }
+          return p.area?.toLowerCase() === filterArea.toLowerCase();
+        });
       }
       if (filterService) {
         data = data.filter(
@@ -66,9 +75,13 @@ export default function BrowseProviders() {
         );
       }
       if (filterPetSize) {
-        data = data.filter(
-          (p) => p.petSize?.toLowerCase() === filterPetSize.toLowerCase()
-        );
+        data = data.filter((p) => {
+          // Support both old single petSize and new petSizes array
+          if (Array.isArray(p.petSizes)) {
+            return p.petSizes.some(s => s.toLowerCase() === filterPetSize.toLowerCase());
+          }
+          return p.petSize?.toLowerCase() === filterPetSize.toLowerCase();
+        });
       }
       if (filterDate) {
         const selectedDate = new Date(filterDate).toDateString();
@@ -206,10 +219,15 @@ export default function BrowseProviders() {
                     <PawPrint size={14} />{" "}
                     {Array.isArray(p.serviceType) ? p.serviceType.join(" • ") : p.serviceType || "Service"} •{" "}
                     {Array.isArray(p.petType) ? p.petType.join(" • ") : p.petType || "Pet"}
-                    {p.petSize && ` • ${p.petSize}`}
+                    {/* Support both old petSize and new petSizes array */}
+                    {(Array.isArray(p.petSizes) && p.petSizes.length > 0)
+                      ? ` • ${p.petSizes.join(", ")}`
+                      : p.petSize ? ` • ${p.petSize}` : ""}
                   </p>
                   <p className="text-sm text-gray-500 flex items-center gap-2">
-                    <MapPin size={14} /> {p.area}
+                    <MapPin size={14} />
+                    {/* Support both old area and new areas array */}
+                    {Array.isArray(p.areas) ? p.areas.join(", ") : p.area || "Not specified"}
                   </p>
 
                   {nextDate && (

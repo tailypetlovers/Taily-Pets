@@ -5,9 +5,10 @@ import { firestore } from "../Service/firebase";
 import DatePicker, { DateObject } from "react-multi-date-picker";
 import { FaPhone, FaPaw, FaMapMarkerAlt, FaEnvelope } from "react-icons/fa";
 
-const areas = ["Nicosia", "Limassol", "Larnaca", "Paphos", "Famagusta"];
+const townOptions = ["Nicosia", "Limassol", "Larnaca", "Paphos", "Famagusta"];
 const serviceTypes = ["Dog Walking", "Pet Sitting", "Pet Boarding"];
 const petTypes = ["Dog - Small", "Dog - Medium", "Dog - Large", "Cat", "Bird", "Rabbit", "Other"];
+const petSizeOptions = ["Small", "Medium", "Large"];
 const daysOfWeek = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export default function SitterProfile() {
@@ -18,10 +19,10 @@ export default function SitterProfile() {
   const [formData, setFormData] = useState({
     name: "",
     bio: "",
-    area: areas[0],
+    areas: [], // Changed to array
     serviceTypes: [],
     petTypes: [],
-    petSize: "",
+    petSizes: [], // Changed to array
     phone: "",
     email: "",
     plantWatering: false,
@@ -40,6 +41,9 @@ export default function SitterProfile() {
           const data = docSnap.data();
           const profileData = {
             ...data,
+            // Handle backwards compatibility with old single-value fields
+            areas: data.areas || (data.area ? [data.area] : []),
+            petSizes: data.petSizes || (data.petSize ? [data.petSize] : []),
             availabilityDates: data.availabilityDates
               ? data.availabilityDates.map(
                   (d) => new DateObject(new Date(d.seconds * 1000))
@@ -136,26 +140,27 @@ export default function SitterProfile() {
 
       {/* Info Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-700">
-        {/* Area */}
+        {/* Areas (Multiple) */}
         <div className="flex flex-col">
-          <label className="font-semibold">Area:</label>
+          <label className="font-semibold">Areas:</label>
           {editMode ? (
-            <select
-              name="area"
-              value={formData.area}
-              onChange={handleChange}
-              className="border rounded p-2"
-            >
-              {areas.map((a) => (
-                <option key={a} value={a}>
-                  {a}
-                </option>
+            <div className="flex flex-wrap gap-3">
+              {townOptions.map((town) => (
+                <label key={town} className="inline-flex items-center">
+                  <input
+                    type="checkbox"
+                    checked={formData.areas?.includes(town)}
+                    onChange={() => handleArrayToggle("areas", town)}
+                    className="mr-1"
+                  />
+                  {town}
+                </label>
               ))}
-            </select>
+            </div>
           ) : (
             <span className="flex items-center">
               <FaMapMarkerAlt className="text-orange-500 mr-2" />
-              {profile.area}
+              {profile.areas?.join(", ") || "Not specified"}
             </span>
           )}
         </div>
@@ -207,19 +212,25 @@ export default function SitterProfile() {
           )}
         </div>
 
-        {/* Pet Size */}
+        {/* Pet Sizes (Multiple) */}
         <div className="flex flex-col">
-          <label className="font-semibold">Pet Size:</label>
+          <label className="font-semibold">Pet Sizes:</label>
           {editMode ? (
-            <input
-              type="text"
-              name="petSize"
-              value={formData.petSize}
-              onChange={handleChange}
-              className="border rounded p-2"
-            />
+            <div className="flex flex-wrap gap-3">
+              {petSizeOptions.map((size) => (
+                <label key={size} className="inline-flex items-center">
+                  <input
+                    type="checkbox"
+                    checked={formData.petSizes?.includes(size)}
+                    onChange={() => handleArrayToggle("petSizes", size)}
+                    className="mr-1"
+                  />
+                  {size}
+                </label>
+              ))}
+            </div>
           ) : (
-            <span>{profile.petSize}</span>
+            <span>{profile.petSizes?.join(", ") || "Not specified"}</span>
           )}
         </div>
 

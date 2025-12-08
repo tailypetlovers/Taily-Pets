@@ -26,6 +26,7 @@ import {
   FaListUl,
   FaCommentDots,
 } from "react-icons/fa";
+import SitterCalendar from "../SitterCalendar";
 
 export default function Dashboard() {
   const [bookings, setBookings] = useState([]);
@@ -204,6 +205,15 @@ export default function Dashboard() {
       <h1 className="text-3xl font-bold text-orange-500">
         Dashboard ({userRole.toUpperCase()})
       </h1>
+
+      {/* Calendar View for Sitters */}
+      {userRole === "sitter" && auth.currentUser && (
+        <div className="mb-8">
+          <SitterCalendar sitterId={auth.currentUser.uid} />
+        </div>
+      )}
+
+      <h2 className="text-2xl font-semibold text-gray-700 mt-8">My Bookings</h2>
 
       {bookings.length === 0 && (
         <p className="text-gray-500">No bookings found.</p>

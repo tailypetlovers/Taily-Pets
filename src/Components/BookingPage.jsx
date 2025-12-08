@@ -90,11 +90,19 @@ export default function BookingPage() {
                 <PawPrint size={14} />
                 {Array.isArray(provider.petType) && provider.petType.length > 0
                   ? provider.petType.join(" • ")
-                  : "Pet"} ({provider.petSize || "Size"})
+                  : "Pet"}
+                {/* Support both old petSize and new petSizes array */}
+                {(Array.isArray(provider.petSizes) && provider.petSizes.length > 0)
+                  ? ` (${provider.petSizes.join(", ")})`
+                  : provider.petSize ? ` (${provider.petSize})` : " (Size)"}
               </span>
 
               <span className="flex items-center gap-1 bg-green-100 text-green-700 px-2 py-1 rounded-full">
-                <MapPin size={14} /> {provider.area || "Area"}
+                <MapPin size={14} />
+                {/* Support both old area and new areas array */}
+                {Array.isArray(provider.areas) && provider.areas.length > 0
+                  ? provider.areas.join(", ")
+                  : provider.area || "Area"}
               </span>
             </div>
 
